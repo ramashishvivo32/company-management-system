@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account | WorkForce</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: white; border-radius: 20px; width: 100%; max-width: 500px; padding: 40px; }
+        h1 { text-align: center; margin-bottom: 10px; color: #333; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .input-group input, .input-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
+        .btn { width: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .login-link { text-align: center; margin-top: 20px; }
+        .login-link a { color: #667eea; text-decoration: none; }
+        .error { background: #fee; color: #c00; padding: 10px; border-radius: 10px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Create Account</h1>
+        <div class="subtitle">Join WorkForce HR Portal</div>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="POST">
+            <div class="input-group"><label>First Name</label><input type="text" name="first_name" required></div>
+            <div class="input-group"><label>Last Name</label><input type="text" name="last_name" required></div>
+            <div class="input-group"><label>Email</label><input type="email" name="email" required></div>
+            <div class="input-group"><label>Phone</label><input type="text" name="phone"></div>
+            <div class="input-group"><label>Password</label><input type="password" name="password" required></div>
+            <div class="input-group"><label>Confirm Password</label><input type="password" name="confirm_password" required></div>
+            <button type="submit" class="btn">Create Account</button>
+        </form>
+        <div class="login-link"><a href="{{ url_for('login_page') }}">Already have an account? Login</a></div>
+    </div>
+</body>
+</html>

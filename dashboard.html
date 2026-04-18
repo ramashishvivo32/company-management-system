@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | WorkForce</title>
+    <!-- Chart.js CDN for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-area img {
+            height: 45px;
+        }
+
+        .logo-area span {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links li a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-links li a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-section h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .welcome-section p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Stats Grid - Main */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border-left: 4px solid;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-card.employees { border-left-color: #3498db; }
+        .stat-card.employees h3 { color: #3498db; }
+        .stat-card.present { border-left-color: #2ecc71; }
+        .stat-card.present h3 { color: #2ecc71; }
+        .stat-card.absent { border-left-color: #e74c3c; }
+        .stat-card.absent h3 { color: #e74c3c; }
+        .stat-card.late { border-left-color: #f39c12; }
+        .stat-card.late h3 { color: #f39c12; }
+        .stat-card.leaves { border-left-color: #9b59b6; }
+        .stat-card.leaves h3 { color: #9b59b6; }
+        .stat-card.payroll { border-left-color: #1abc9c; }
+        .stat-card.payroll h3 { color: #1abc9c; }
+
+        /* Two Columns Layout */
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Activity List */
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .activity-list li:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            font-size: 20px;
+        }
+
+        .activity-message {
+            flex: 1;
+        }
+
+        .activity-date {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* Department Badges */
+        .dept-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .dept-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 500;
+            flex: 1;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .dept-badge span {
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* Weekly Chart */
+        .week-chart {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .chart-bar {
+            text-align: center;
+            flex: 1;
+        }
+
+        .bar {
+            width: 45px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 8px;
+            border-radius: 10px;
+            transition: height 0.3s;
+        }
+
+        .chart-label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .chart-value {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .quick-action-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        /* Canvas for chart */
+        canvas {
+            max-height: 300px;
+            width: 100% !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-area">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="Logo">
+            <span>WorkForce</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('employees') }}">Employees</a></li>
+            <li><a href="{{ url_for('attendance') }}">Attendance</a></li>
+            <li><a href="{{ url_for('leaves') }}">Leaves</a></li>
+            <li><a href="{{ url_for('payroll') }}">Payroll</a></li>
+            <li><a href="{{ url_for('reviews') }}">Reviews</a></li>
+            <li><a href="{{ url_for('profile') }}">Profile</a></li>
+            <li><a href="{{ url_for('holidays') }}">Holidays</a></li>
+            <li><a href="{{ url_for('notifications') }}">🔔</a></li>
+        </ul>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </nav>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Welcome back, {{ user_name }}! 👋</h1>
+            <p>{{ current_date }} • Here's what's happening with your workforce today.</p>
+        </div>
+
+        <!-- Main Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card employees">
+                <h3>{{ total_employees }}</h3>
+                <p>👥 Total Employees</p>
+            </div>
+            <div class="stat-card present">
+                <h3>{{ present_today }}</h3>
+                <p>✅ Present Today</p>
+            </div>
+            <div class="stat-card absent">
+                <h3>{{ absent_today }}</h3>
+                <p>❌ Absent Today</p>
+            </div>
+            <div class="stat-card late">
+                <h3>{{ late_today }}</h3>
+                <p>⏰ Late Today</p>
+            </div>
+            <div class="stat-card leaves">
+                <h3>{{ pending_leaves }}</h3>
+                <p>📋 Pending Leaves</p>
+            </div>
+            <div class="stat-card payroll">
+                <h3>${{ "%.2f"|format(payroll_total) }}</h3>
+                <p>💰 Monthly Payroll</p>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="two-columns">
+            <!-- Recent Activities -->
+            <div class="card">
+                <h3>📋 Recent Activities</h3>
+                {% if recent_activities %}
+                <ul class="activity-list">
+                    {% for activity in recent_activities %}
+                    <li>
+                        <span class="activity-icon">{{ activity.icon or '📌' }}</span>
+                        <span class="activity-message">{{ activity.message }}</span>
+                        <span class="activity-date">{{ activity.date }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <p>No recent activities yet.</p>
+                    <p style="font-size: 12px;">Start by adding employees or marking attendance!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Department Statistics -->
+            <div class="card">
+                <h3>🏢 Department-wise Employees</h3>
+                {% if dept_stats %}
+                <div class="dept-stats">
+                    {% for dept in dept_stats %}
+                    <div class="dept-badge">
+                        <span>{{ dept.count }}</span> {{ dept.department }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>No departments found.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Weekly Attendance Chart -->
+        <div class="card">
+            <h3>📊 Weekly Attendance Trend</h3>
+            {% if week_attendance %}
+            <div class="week-chart">
+                {% for i in range(week_dates|length) %}
+                <div class="chart-bar">
+                    <div class="bar" style="height: {{ week_attendance[i] * 8 if week_attendance[i] else 8 }}px; width: 45px;"></div>
+                    <div class="chart-label">{{ week_dates[i] }}</div>
+                    <div class="chart-value">{{ week_attendance[i] }} present</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No attendance data available for this week.</p>
+                <p style="font-size: 12px;">Start marking attendance to see trends!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- NEW: Interactive Chart (Line Chart) -->
+        <div class="card">
+            <h3>📈 Attendance Overview (Last 7 Days)</h3>
+            <canvas id="attendanceChart" height="200"></canvas>
+        </div>
+
+        <!-- NEW: Leave Balance Section -->
+        <div class="card">
+            <h3>🏖️ Your Leave Balance</h3>
+            <div id="leaveBalance" class="dept-stats">
+                <div class="dept-badge">Loading...</div>
+            </div>
+        </div>
+
+        <!-- NEW: Export Data Section -->
+        <div class="card">
+            <h3>📎 Export Data</h3>
+            <div class="quick-actions">
+                <a href="{{ url_for('export_data', type='employees') }}" class="quick-action-btn">📄 Export Employees</a>
+                <a href="{{ url_for('export_data', type='attendance') }}" class="quick-action-btn">📊 Export Attendance</a>
+                <a href="{{ url_for('export_data', type='payroll') }}" class="quick-action-btn">💰 Export Payroll</a>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <h3>⚡ Quick Actions</h3>
+            <div class="quick-actions">
+                <a href="{{ url_for('attendance') }}" class="quick-action-btn">📝 Mark Attendance</a>
+                <a href="{{ url_for('employees') }}" class="quick-action-btn">👥 Add Employee</a>
+                <a href="{{ url_for('leaves') }}" class="quick-action-btn">🏖️ Apply Leave</a>
+                <a href="{{ url_for('payroll') }}" class="quick-action-btn">💰 Generate Payroll</a>
+                <a href="{{ url_for('change_password') }}" class="quick-action-btn">🔐 Change Password</a>
+                <a href="{{ url_for('profile') }}" class="quick-action-btn">👤 My Profile</a>
+                <a href="{{ url_for('holidays') }}" class="quick-action-btn">📅 Holidays</a>
+                <a href="{{ url_for('notifications') }}" class="quick-action-btn">🔔 Notifications</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Charts and Leave Balance -->
+    <script>
+        // Fetch chart data and create line chart
+        fetch('/chart-data')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('attendanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Present',
+                            data: data.present,
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'rgba(46,204,113,0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }, {
+                            label: 'Absent',
+                            data: data.absent,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231,76,60,0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error loading chart:', error);
+                document.getElementById('attendanceChart').innerHTML = '<p style="text-align:center;color:#999;">Unable to load chart data</p>';
+            });
+
+        // Fetch leave balance data
+        fetch('/leave-balance')
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById('leaveBalance').innerHTML = '<div class="dept-badge">Login to view balance</div>';
+                    return;
+                }
+                let html = '';
+                html += `<div class="dept-badge">Annual: <span>${data.annual.remaining}/${data.annual.total}</span></div>`;
+                html += `<div class="dept-badge">Casual: <span>${data.casual.remaining}/${data.casual.total}</span></div>`;
+                html += `<div class="dept-badge">Sick: <span>${data.sick.remaining}/${data.sick.total}</span></div>`;
+                document.getElementById('leaveBalance').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error loading leave balance:', error);
+                document.getElementById('leaveBalance').innerHTML = '<div class="dept-badge">Unable to load leave balance</div>';
+            });
+    </script>
+</body>
+</html>

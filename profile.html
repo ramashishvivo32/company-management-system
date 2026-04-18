@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile | WorkForce</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; }
+        .navbar { background: linear-gradient(135deg, #2c3e50, #1a252f); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-area img { height: 45px; }
+        .logo-area span { color: white; font-size: 24px; font-weight: bold; }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links li a { color: white; text-decoration: none; padding: 8px 18px; border-radius: 25px; }
+        .nav-links li a:hover { background: rgba(255,255,255,0.2); }
+        .logout-btn { background: #e74c3c; color: white; padding: 8px 20px; border-radius: 25px; text-decoration: none; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .profile-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 40px; border-radius: 20px; text-align: center; margin-bottom: 30px; }
+        .profile-header h1 { margin-bottom: 10px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 15px; text-align: center; }
+        .stat-card h3 { font-size: 32px; color: #667eea; }
+        .card { background: white; padding: 25px; border-radius: 20px; margin-bottom: 25px; }
+        .info-row { display: flex; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .info-label { width: 150px; font-weight: 600; color: #666; }
+        .info-value { flex: 1; }
+        .btn { display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 25px; margin-top: 15px; }
+        @media (max-width: 768px) { .navbar { flex-direction: column; gap: 15px; } .nav-links { flex-wrap: wrap; justify-content: center; } .info-row { flex-direction: column; } .info-label { margin-bottom: 5px; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-area"><img src="{{ url_for('static', filename='assets/logo.png') }}"><span>WorkForce</span></div>
+        <ul class="nav-links"><li><a href="{{ url_for('dashboard') }}">Dashboard</a></li><li><a href="{{ url_for('employees') }}">Employees</a></li><li><a href="{{ url_for('attendance') }}">Attendance</a></li><li><a href="{{ url_for('leaves') }}">Leaves</a></li><li><a href="{{ url_for('payroll') }}">Payroll</a></li><li><a href="{{ url_for('reviews') }}">Reviews</a></li><li><a href="{{ url_for('profile') }}">Profile</a></li></ul>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </nav>
+    <div class="container">
+        <div class="profile-header"><h1>👤 {{ employee.first_name }} {{ employee.last_name }}</h1><p>{{ employee.job_title }} • {{ employee.department }}</p></div>
+        <div class="stats-grid">
+            <div class="stat-card"><h3>{{ present_count }}</h3><p>Present Days</p></div>
+            <div class="stat-card"><h3>{{ absent_count }}</h3><p>Absent Days</p></div>
+            <div class="stat-card"><h3>{{ late_count }}</h3><p>Late Days</p></div>
+            <div class="stat-card"><h3>{{ approved_leaves }}</h3><p>Leaves Taken</p></div>
+        </div>
+        <div class="card"><h3>Personal Information</h3>
+            <div class="info-row"><div class="info-label">Employee ID</div><div class="info-value">{{ employee.emp_id }}</div></div>
+            <div class="info-row"><div class="info-label">Full Name</div><div class="info-value">{{ employee.first_name }} {{ employee.last_name }}</div></div>
+            <div class="info-row"><div class="info-label">Email</div><div class="info-value">{{ employee.email }}</div></div>
+            <div class="info-row"><div class="info-label">Phone</div><div class="info-value">{{ employee.phone or '-' }}</div></div>
+            <div class="info-row"><div class="info-label">Hire Date</div><div class="info-value">{{ employee.hire_date }}</div></div>
+            <div class="info-row"><div class="info-label">Job Title</div><div class="info-value">{{ employee.job_title or '-' }}</div></div>
+            <div class="info-row"><div class="info-label">Department</div><div class="info-value">{{ employee.department or '-' }}</div></div>
+            <div class="info-row"><div class="info-label">Salary</div><div class="info-value">${{ "%.2f"|format(employee.salary) }}</div></div>
+            <a href="{{ url_for('change_password') }}" class="btn">Change Password</a>
+        </div>
+    </div>
+</body>
+</html>

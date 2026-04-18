@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Calendar | WorkForce</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; }
+        .navbar { background: linear-gradient(135deg, #2c3e50, #1a252f); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-area img { height: 45px; }
+        .logo-area span { color: white; font-size: 24px; font-weight: bold; }
+        .nav-links { display: flex; gap: 20px; list-style: none; flex-wrap: wrap; }
+        .nav-links li a { color: white; text-decoration: none; padding: 8px 18px; border-radius: 25px; }
+        .nav-links li a:hover { background: rgba(255,255,255,0.2); }
+        .logout-btn { background: #e74c3c; color: white; padding: 8px 20px; border-radius: 25px; text-decoration: none; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        h1 { margin-bottom: 25px; color: #333; }
+        .card { background: white; padding: 25px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .holiday-list { list-style: none; }
+        .holiday-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }
+        .holiday-item:last-child { border-bottom: none; }
+        .holiday-date { font-weight: bold; color: #667eea; min-width: 120px; }
+        .holiday-name { flex: 1; }
+        .holiday-type { padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .type-national { background: #d4edda; color: #155724; }
+        .type-festival { background: #fff3cd; color: #856404; }
+        .back-link { display: inline-block; margin-top: 15px; color: #667eea; text-decoration: none; }
+        @media (max-width: 768px) { 
+            .navbar { flex-direction: column; gap: 15px; } 
+            .nav-links { justify-content: center; }
+            .holiday-item { flex-direction: column; gap: 10px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-area"><img src="{{ url_for('static', filename='assets/logo.png') }}"><span>WorkForce</span></div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('employees') }}">Employees</a></li>
+            <li><a href="{{ url_for('attendance') }}">Attendance</a></li>
+            <li><a href="{{ url_for('leaves') }}">Leaves</a></li>
+            <li><a href="{{ url_for('payroll') }}">Payroll</a></li>
+            <li><a href="{{ url_for('reviews') }}">Reviews</a></li>
+            <li><a href="{{ url_for('profile') }}">Profile</a></li>
+            <li><a href="{{ url_for('holidays') }}">Holidays</a></li>
+        </ul>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </nav>
+    <div class="container">
+        <h1>📅 Holiday Calendar {{ current_year }}</h1>
+        <div class="card">
+            {% if holidays %}
+            <ul class="holiday-list">
+                {% for h in holidays %}
+                <li class="holiday-item">
+                    <span class="holiday-date">{{ h.date }}</span>
+                    <span class="holiday-name">{{ h.name }}</span>
+                    <span class="holiday-type type-{{ h.type }}">{{ h.type|capitalize }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p style="text-align:center; color:#999;">No holidays found.</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

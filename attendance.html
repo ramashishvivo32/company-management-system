@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Attendance | WorkForce</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f0e8; }
+        .navbar { background: #8b7a6b; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-area img { height: 40px; }
+        .logo-area span { color: white; font-size: 24px; font-weight: bold; }
+        .nav-links { display: flex; gap: 15px; list-style: none; }
+        .nav-links li a { color: white; text-decoration: none; padding: 8px 15px; border-radius: 20px; }
+        .nav-links li a:hover { background: rgba(255,255,255,0.2); }
+        .logout-btn { background: rgba(255,255,255,0.2); color: white; padding: 8px 20px; border-radius: 20px; text-decoration: none; }
+        .container { max-width: 1300px; margin: 30px auto; padding: 0 20px; }
+        h1 { margin-bottom: 20px; }
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        .attendance-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+        .date-picker { display: flex; gap: 10px; align-items: center; }
+        .date-picker input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; }
+        .btn-primary { background: #8b7a6b; color: white; }
+        .btn-save { background: #28a745; color: white; padding: 8px 25px; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .data-table th { background: #f8f9fa; font-weight: 600; }
+        .status-select { padding: 6px 10px; border-radius: 5px; border: 1px solid #ddd; }
+        .time-input { width: 100px; padding: 6px; border: 1px solid #ddd; border-radius: 5px; }
+        @media (max-width: 768px) { .navbar { flex-direction: column; gap: 15px; } .nav-links { flex-wrap: wrap; justify-content: center; } .time-input { width: 70px; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-area"><img src="{{ url_for('static', filename='assets/logo.png') }}"><span>WorkForce</span></div>
+        <ul class="nav-links"><li><a href="{{ url_for('dashboard') }}">Dashboard</a></li><li><a href="{{ url_for('employees') }}">Employees</a></li><li><a href="{{ url_for('attendance') }}">Attendance</a></li></ul>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        <li><a href="{{ url_for('profile') }}">Profile</a></li>
+        <li><a href="{{ url_for('holidays') }}">Holidays</a></li>
+        <li><a href="{{ url_for('notifications') }}">🔔</a></li>
+        <a href="{{ url_for('change_password') }}" class="quick-action-btn">🔐 Change Password</a>
+    </nav>
+    <div class="container">
+        <h1>Attendance Management</h1>
+        <div class="card">
+            <div class="attendance-header">
+                <div class="date-picker"><label>Date:</label><input type="date" id="attDate" value="{{ selected_date.strftime('%Y-%m-%d') }}"><button class="btn btn-primary" onclick="changeDate()">Load</button></div>
+                <button class="btn-save" onclick="saveAttendance()">Save Attendance</button>
+            </div>
+            <form id="attForm" method="POST" action="{{ url_for('mark_attendance') }}"><input type="hidden" name="att_date" id="att_date" value="{{ selected_date.strftime('%Y-%m-%d') }}">
+                <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Employee</th><th>Department</th><th>Status</th><th>Check In</th><th>Check Out</th></tr></thead>
+                <tbody>{% for emp in employees %}<tr><td>{{ emp.first_name }} {{ emp.last_name }}</td><td>{{ emp.department or '-' }}</td>
+                <td><select name="status_{{ emp.emp_id }}" class="status-select"><option value="present" {% if attendance_data[emp.emp_id].status == 'present' %}selected{% endif %}>Present</option><option value="absent" {% if attendance_data[emp.emp_id].status == 'absent' %}selected{% endif %}>Absent</option><option value="late" {% if attendance_data[emp.emp_id].status == 'late' %}selected{% endif %}>Late</option><option value="half-day" {% if attendance_data[emp.emp_id].status == 'half-day' %}selected{% endif %}>Half Day</option><option value="not_marked" {% if attendance_data[emp.emp_id].status == 'not_marked' %}selected{% endif %}>Not Marked</option></select></td>
+                <td><input type="time" name="checkin_{{ emp.emp_id }}" class="time-input" value="{{ attendance_data[emp.emp_id].check_in or '' }}"></td>
+                <td><input type="time" name="checkout_{{ emp.emp_id }}" class="time-input" value="{{ attendance_data[emp.emp_id].check_out or '' }}"></td></tr>{% endfor %}</tbody></table></div></form>
+        </div>
+    </div>
+    <script>
+        function changeDate() { let d = document.getElementById('attDate').value; if(d) window.location.href=`/attendance?date=${d}`; }
+        function saveAttendance() { let form = document.getElementById('attForm'); let fd = new FormData(form); fetch('/attendance/mark', {method:'POST', body:fd}).then(r=>{if(r.ok)window.location.href=`/attendance?date=${document.getElementById('att_date').value}`; else alert('Error');}); }
+    </script>
+</body>
+</html>

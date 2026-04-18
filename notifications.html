@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifications | WorkForce</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; }
+        .navbar { background: linear-gradient(135deg, #2c3e50, #1a252f); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-area img { height: 45px; }
+        .logo-area span { color: white; font-size: 24px; font-weight: bold; }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links li a { color: white; text-decoration: none; padding: 8px 18px; border-radius: 25px; }
+        .nav-links li a:hover { background: rgba(255,255,255,0.2); }
+        .logout-btn { background: #e74c3c; color: white; padding: 8px 20px; border-radius: 25px; text-decoration: none; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        h1 { margin-bottom: 25px; }
+        .card { background: white; padding: 25px; border-radius: 20px; }
+        .notification-list { list-style: none; }
+        .notification-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid #eee; }
+        .notification-icon { font-size: 24px; }
+        .notification-content { flex: 1; }
+        .notification-message { margin-bottom: 5px; }
+        .notification-date { font-size: 11px; color: #999; }
+        .notification-link { color: #667eea; text-decoration: none; font-size: 12px; }
+        .type-warning .notification-icon { color: #f39c12; }
+        .type-info .notification-icon { color: #3498db; }
+        .type-success .notification-icon { color: #2ecc71; }
+        .empty { text-align: center; padding: 40px; color: #999; }
+        @media (max-width: 768px) { .navbar { flex-direction: column; gap: 15px; } .nav-links { flex-wrap: wrap; justify-content: center; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-area"><img src="{{ url_for('static', filename='assets/logo.png') }}"><span>WorkForce</span></div>
+        <ul class="nav-links"><li><a href="{{ url_for('dashboard') }}">Dashboard</a></li><li><a href="{{ url_for('employees') }}">Employees</a></li><li><a href="{{ url_for('attendance') }}">Attendance</a></li><li><a href="{{ url_for('leaves') }}">Leaves</a></li><li><a href="{{ url_for('payroll') }}">Payroll</a></li><li><a href="{{ url_for('reviews') }}">Reviews</a></li><li><a href="{{ url_for('profile') }}">Profile</a></li></ul>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </nav>
+    <div class="container">
+        <h1>🔔 Notifications</h1>
+        <div class="card">{% if notifications %}<ul class="notification-list">{% for n in notifications %}<li class="notification-item type-{{ n.type }}"><div class="notification-icon">{% if n.type == 'warning' %}⚠️{% elif n.type == 'success' %}✅{% else %}ℹ️{% endif %}</div><div class="notification-content"><div class="notification-message">{{ n.message }}</div><div class="notification-date">{{ n.date }}</div><a href="{{ n.link }}" class="notification-link">View Details →</a></div></li>{% endfor %}</ul>{% else %}<div class="empty">✨ No new notifications! Everything is up to date.</div>{% endif %}</div>
+    </div>
+</body>
+</html>
